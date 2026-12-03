@@ -1,6 +1,7 @@
 
 import type { ChatMessage } from "../../types/Chat.ts";
 import { formatMessageTime } from "../../utils/DateUtils.ts";
+import { HighlightText } from "../../utils/EnhanceMessageText.tsx";
 
 interface Props {
     message: ChatMessage;
@@ -45,7 +46,8 @@ const MessageItem = ({ message, showSender = false }: Props) => {
                             : "chat-message-theirs"
                     }`}
                 >
-                    {message.content}
+                    {/*{message.content}*/}
+                    <HighlightText text={message.content} />
                 </div>
 
                 <small className="chat-message-time">

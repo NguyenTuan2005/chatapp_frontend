@@ -41,8 +41,6 @@ export function GifPicker({
         event: React.FormEvent<HTMLFormElement>
     ) => {
         event.preventDefault();
-
-        // Grid sẽ gọi fetchGifs lại khi render
         setKeyword((value) => value.trim());
     };
 
@@ -55,7 +53,6 @@ export function GifPicker({
                 overflow: "hidden",
             }}
         >
-            {/* Header */}
             <div className="p-2 border-bottom">
                 <form onSubmit={handleSearch}>
                     <div className="input-group input-group-sm">
@@ -79,8 +76,6 @@ export function GifPicker({
                     </div>
                 </form>
             </div>
-
-            {/* Tabs */}
             <div className="d-flex border-bottom">
                 <button
                     type="button"
@@ -108,7 +103,6 @@ export function GifPicker({
                 </button>
             </div>
 
-            {/* Content */}
             <div
                 style={{
                     height: 340,
@@ -134,8 +128,6 @@ export function GifPicker({
                     }}
                 />
             </div>
-
-            {/* Attribution */}
             <div
                 className="text-center border-top py-1"
                 style={{
