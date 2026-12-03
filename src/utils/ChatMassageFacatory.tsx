@@ -8,6 +8,8 @@ import {getRoomAvatarUrl} from "../components/common/RoomChatImage.tsx";
 import {TextMessage} from "../components/custom_message/TextMessage.tsx";
 import {HtmlMessage} from "../components/custom_message/HtmlMessage.tsx";
 import {GifMessage} from "../components/custom_message/GifMessage.tsx";
+import {BankCardMessage} from "../components/custom_message/BankCardMessage.tsx";
+import {parseBankMessage} from "./BankCardDetector.ts";
 
 export interface ChatMessageFactoryProps {
     type: ChatMessageType;
@@ -77,6 +79,14 @@ export function ChatMessageFactory({
 
         case ChatMessageType.REPLY_MESSAGE: {
             return "cc"
+        }
+
+        case ChatMessageType.BANK_CARD: {
+            const bankInfo = parseBankMessage(chatMessage.content);
+            if (bankInfo)
+                return <BankCardMessage message={chatMessage} bank={bankInfo.bank} accountNumber={bankInfo.accountNumber}/>
+            else
+                return <TextMessage message={chatMessage} showSender={showSender} showDateSeparator={showDateSeparator} />;
         }
 
         default:

@@ -45,5 +45,6 @@ export enum ChatMessageType {
     IMAGE = "IMAGE",
     HTML = "HTML",
     GIF = "GIF",
-    REPLY_MESSAGE= "REPLY_MESSAGE"
+    REPLY_MESSAGE= "REPLY_MESSAGE",
+    BANK_CARD = "BANK_CARD"
 }

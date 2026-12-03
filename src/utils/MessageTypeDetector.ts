@@ -1,5 +1,6 @@
 import {ChatMessageType} from "../config/WSEventsEnum.ts";
 import {isJoinRoomLink} from "./joinRoomLink.ts";
+import {parseBankMessage} from "./BankCardDetector.ts";
 
 export function getChatMessageType(content: string): ChatMessageType {
     if (isJoinRoomLink(content)) {
@@ -13,6 +14,11 @@ export function getChatMessageType(content: string): ChatMessageType {
     if (isPreviewLink(content)) {
         return ChatMessageType.PREVIEW_LINK;
     }
+
+    if(isBankCardMessage(content)){
+        return ChatMessageType.BANK_CARD;
+    }
+
 
     if (isImage(content)) {
         return ChatMessageType.IMAGE;
@@ -76,4 +82,9 @@ export function isGiphyGIF(content: string): boolean {
     } catch {
         return false;
     }
+}
+
+
+export function isBankCardMessage(text: string): boolean {
+    return parseBankMessage(text) !== null;
 }
