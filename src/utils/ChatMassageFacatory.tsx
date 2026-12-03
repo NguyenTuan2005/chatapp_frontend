@@ -75,6 +75,10 @@ export function ChatMessageFactory({
             return <HtmlMessage message={chatMessage} />;
         }
 
+        case ChatMessageType.REPLY_MESSAGE: {
+            return "cc"
+        }
+
         default:
             return <span>Unknown</span>;
     }
