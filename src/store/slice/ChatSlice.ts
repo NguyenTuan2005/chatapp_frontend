@@ -1,18 +1,20 @@
 
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ChatMessage } from "../../types/Chat";
-import { getPeopleMessagesThunk } from "../../thunks/ChatThunk";
+import {checkChatUserOnline, getPeopleMessagesThunk} from "../../thunks/ChatThunk";
 
 interface ChatState {
     messages: ChatMessage[];
     loading: boolean;
     error: string | null;
+    isOnline: boolean;
 }
 
 const initialState: ChatState = {
     messages: [],
     loading: false,
-    error: null
+    error: null,
+    isOnline: false
 };
 
 const chatSlice = createSlice({
@@ -50,6 +52,16 @@ const chatSlice = createSlice({
                 state.loading = false;
                 state.error =
                     action.payload ?? "Cannot load chat messages";
+            });
+        builder
+            .addCase(checkChatUserOnline.pending, state => {
+                state.error = null;
+            })
+            .addCase(checkChatUserOnline.fulfilled, (state, action) => {
+                state.isOnline = action.payload.status;
+            })
+            .addCase(checkChatUserOnline.rejected, (state) => {
+                state.isOnline = false;
             });
     }
 });

@@ -1,5 +1,4 @@
 import {createSlice} from "@reduxjs/toolkit";
-import type {PayloadAction} from "@reduxjs/toolkit";
 import type {UserSidebar} from "../../types/SiderbarData.ts";
 import {checkUserOnlineThunk, getUserListThunk} from "../../thunks/SidebarThunk.ts";
 
@@ -11,30 +10,12 @@ interface SidebarState {
     collapsed: boolean;
 }
 
-const COLLAPSED_KEY = "sidebar_collapsed";
-
-const readCollapsed = (): boolean => {
-    try {
-        return localStorage.getItem(COLLAPSED_KEY) === "true";
-    } catch {
-        return false;
-    }
-};
-
-const saveCollapsed = (value: boolean) => {
-    try {
-        localStorage.setItem(COLLAPSED_KEY, String(value));
-    } catch {
-        return;
-    }
-};
-
 const initialState: SidebarState = {
     users: [],
     error: null,
     loading: false,
     isOnline: false,
-    collapsed: readCollapsed()
+    collapsed: false
 }
 
 const sidebarSlice = createSlice({
@@ -43,11 +24,6 @@ const sidebarSlice = createSlice({
     reducers: {
         toggleSidebar: (state) => {
             state.collapsed = !state.collapsed;
-            saveCollapsed(state.collapsed);
-        },
-        setSidebarCollapsed: (state, action: PayloadAction<boolean>) => {
-            state.collapsed = action.payload;
-            saveCollapsed(state.collapsed);
         }
     },
     extraReducers: (builder) => {
@@ -69,7 +45,7 @@ const sidebarSlice = createSlice({
                 state.error = null;
             })
             .addCase(checkUserOnlineThunk.fulfilled, (state, action) => {
-                state.isOnline = action.payload;
+                state.isOnline = action.payload.status;
             })
             .addCase(checkUserOnlineThunk.rejected, (state) => {
                 state.isOnline = false;
@@ -77,5 +53,5 @@ const sidebarSlice = createSlice({
     },
 })
 
-export const {toggleSidebar, setSidebarCollapsed} = sidebarSlice.actions;
+export const {toggleSidebar} = sidebarSlice.actions;
 export default sidebarSlice.reducer;
