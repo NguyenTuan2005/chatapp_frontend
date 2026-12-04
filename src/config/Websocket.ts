@@ -6,6 +6,8 @@ import {ACTION_ON_CHAT, ResponseStatus} from "./WSEventsEnum.ts";
 type ServerResponse = SuccessResponse<unknown> | ErrorResponse;
 
 type Pending = {
+    event: string;
+    data: unknown;
     resolve: (data: any) => void;
     reject: (error: Error) => void;
 };
@@ -17,6 +19,12 @@ class WebSocketService {
     private socket: WebSocket | null = null;
     private pending = new Map<string, Pending>();
     private listeners = new Map<string, Set<EventListener>>();
+    private reLoginHandler?: () => Promise<unknown>;
+    private reLoggingIn = false;
+
+    setReLoginHandler(handler: () => Promise<unknown>) {
+        this.reLoginHandler = handler;
+    }
 
     connect(): Promise<void> {
         if (this.socket?.readyState === WebSocket.OPEN) return Promise.resolve();
@@ -41,7 +49,7 @@ class WebSocketService {
 
     request<TResponse, TRequest = unknown>(event: string, data: TRequest): Promise<TResponse> {
         return new Promise((resolve, reject) => {
-            this.pending.set(event, { resolve, reject });
+            this.pending.set(event, { event, data, resolve, reject });
             try {
 
                 this.send({ action: ACTION_ON_CHAT, data: { event, data } });
@@ -56,12 +64,6 @@ class WebSocketService {
     send<T>(request: WebSocketData<T>) {
         if (!this.isConnected()) throw new Error("WebSocket is not connected");
         this.socket!.send(JSON.stringify(request));
-    }
-
-    disconnect() {
-        this.socket?.close();
-        this.socket = null;
-        this.rejectAll("Disconnected");
     }
 
     isConnected() {
@@ -87,7 +89,7 @@ class WebSocketService {
     private handleMessage(response: ServerResponse) {
         console.log("WebSocket received:", response);
 
-        if (response.event === "AUTH") return this.rejectAll("AUTH");
+        if (response.event === "AUTH") return this.handleAuthError();
 
         let key = response.event;
         if (!this.pending.has(key) && response.status === ResponseStatus.ERROR) {
@@ -111,6 +113,30 @@ class WebSocketService {
         if (response.status === ResponseStatus.SUCCESS) {
             this.notifyListeners(response.event, response.data);
         }
+    }
+
+    private async handleAuthError() {
+        if (this.reLoggingIn || !this.reLoginHandler) {
+            this.rejectAll("AUTH");
+            return;
+        }
+
+        const stuck = [...this.pending.values()];
+        this.pending.clear();
+
+        this.reLoggingIn = true;
+        try {
+            await this.reLoginHandler();
+        } catch {
+            this.reLoggingIn = false;
+            stuck.forEach(p => p.reject(new Error("AUTH")));
+            return;
+        }
+        this.reLoggingIn = false;
+
+        stuck.forEach(p => {
+            this.request(p.event, p.data).then(p.resolve, p.reject);
+        });
     }
 
     private rejectAll(reason: string) {
