@@ -45,7 +45,7 @@ const sidebarSlice = createSlice({
                 state.error = null;
             })
             .addCase(checkUserOnlineThunk.fulfilled, (state, action) => {
-                state.isOnline = action.payload;
+                state.isOnline = action.payload.status;
             })
             .addCase(checkUserOnlineThunk.rejected, (state) => {
                 state.isOnline = false;

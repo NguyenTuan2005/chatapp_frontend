@@ -16,13 +16,13 @@ export const getUserListThunk = createAsyncThunk<
 });
 
 export const checkUserOnlineThunk = createAsyncThunk<
-    boolean,
+    { status: boolean },
     string,
     { rejectValue: string }
 >("sidebar/checkUserOnline", async (user: string, { rejectWithValue })=> {
     try {
         const isOnline = await SidebarService.checkUserOnline(user);
-        return isOnline;
+        return isOnline  as unknown as { status: boolean };
     } catch (error) {
         return rejectWithValue(error instanceof Error ? error.message : "check user online failed");
     }

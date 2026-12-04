@@ -6,6 +6,7 @@ import type {
     ChatMessageResponse
 } from "../types/Chat";
 import { parseChatDate } from "../utils/DateUtils";
+import {SidebarService} from "../wsservices/SidebarService.ts";
 
 interface GetPeopleMessagesParams {
     recipientUsername: string;
@@ -48,3 +49,16 @@ export const getPeopleMessagesThunk = createAsyncThunk<
         }
     }
 );
+
+export const checkChatUserOnline = createAsyncThunk<
+    { status: boolean },
+    string,
+    { rejectValue: string }
+>("chat/checkChatUserOnline", async (user: string, { rejectWithValue }) => {
+    try {
+        const isOnline = await SidebarService.checkUserOnline(user);
+        return isOnline as unknown as { status: boolean };
+    } catch (error) {
+        return rejectWithValue(error instanceof Error ? error.message : "check chat user online failed");
+    }
+});
