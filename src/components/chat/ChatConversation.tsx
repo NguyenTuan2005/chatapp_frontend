@@ -19,7 +19,14 @@ const ChatConversation = () => {
 
     const dispatch = useAppDispatch();
 
-    const { messages, loading, error } = useAppSelector(
+    const {
+        messages,
+        loading,
+        error,
+        currentPage,
+        hasMoreMessages,
+        loadingMoreMessages
+    } = useAppSelector(
         state => state.chat
     );
 
@@ -99,6 +106,18 @@ const ChatConversation = () => {
         }
     };
 
+    const handleLoadMoreMessages = () => {
+        if (!recipientUsername || !currentUsername || loadingMoreMessages || !hasMoreMessages) {
+            return;
+        }
+
+        dispatch(getPeopleMessagesThunk({
+            recipientUsername,
+            currentUsername,
+            page: currentPage + 1
+        }));
+    };
+
     return (
         <section className="chat-conversation d-flex flex-column">
 
@@ -116,7 +135,12 @@ const ChatConversation = () => {
                 </div>
             )}
 
-            <MessageList messages={messages} />
+            <MessageList
+                messages={messages}
+                hasMoreMessages={hasMoreMessages}
+                loadingMoreMessages={loadingMoreMessages}
+                onLoadMore={handleLoadMoreMessages}
+            />
 
             <MessageInput onSend={handleSendMessage} />
 
@@ -125,4 +149,3 @@ const ChatConversation = () => {
 };
 
 export default ChatConversation;
-
