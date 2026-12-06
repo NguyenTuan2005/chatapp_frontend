@@ -8,13 +8,21 @@ interface ChatState {
     loading: boolean;
     error: string | null;
     isOnline: boolean;
+    currentPage: number;
+    hasMoreMessages: boolean;
+    loadingMoreMessages: boolean;
+    activeRecipientUsername: string | null;
 }
 
 const initialState: ChatState = {
     messages: [],
     loading: false,
     error: null,
-    isOnline: false
+    isOnline: false,
+    currentPage: 1,
+    hasMoreMessages: true,
+    loadingMoreMessages: false,
+    activeRecipientUsername: null
 };
 
 const chatSlice = createSlice({
@@ -32,24 +40,63 @@ const chatSlice = createSlice({
 
         clearMessages(state) {
             state.messages = [];
+            state.loading = false;
+            state.error = null;
+            state.currentPage = 1;
+            state.hasMoreMessages = true;
+            state.loadingMoreMessages = false;
+            state.activeRecipientUsername = null;
         }
     },
 
     extraReducers: builder => {
         builder
-            .addCase(getPeopleMessagesThunk.pending, state => {
-                state.loading = true;
+            .addCase(getPeopleMessagesThunk.pending, (state, action) => {
+                const {page, recipientUsername} = action.meta.arg;
                 state.error = null;
-                state.messages = [];
+
+                if (page === 1) {
+                    state.loading = true;
+                    state.messages = [];
+                    state.currentPage = 1;
+                    state.hasMoreMessages = true;
+                    state.loadingMoreMessages = false;
+                    state.activeRecipientUsername = recipientUsername;
+                } else {
+                    state.loadingMoreMessages = true;
+                }
             })
 
             .addCase(getPeopleMessagesThunk.fulfilled, (state, action) => {
+                const {page, recipientUsername} = action.meta.arg;
+
+                if (recipientUsername !== state.activeRecipientUsername) return;
+
                 state.loading = false;
-                state.messages = action.payload;
+                state.loadingMoreMessages = false;
+
+                if (page === 1) {
+                    state.messages = action.payload;
+                } else {
+                    const existingIds = new Set(state.messages.map(message => message.id));
+
+                    const olderMessages = action.payload.filter(
+                        message => !existingIds.has(message.id)
+                    );
+                    state.messages = [...olderMessages, ...state.messages];
+                }
+
+                state.currentPage = page;
+                state.hasMoreMessages = action.payload.length === 50;
             })
 
             .addCase(getPeopleMessagesThunk.rejected, (state, action) => {
+                const {recipientUsername} = action.meta.arg;
+
+                if (recipientUsername !== state.activeRecipientUsername) return;
+
                 state.loading = false;
+                state.loadingMoreMessages = false;
                 state.error =
                     action.payload ?? "Cannot load chat messages";
             });

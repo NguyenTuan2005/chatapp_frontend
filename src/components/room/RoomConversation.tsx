@@ -3,7 +3,7 @@ import {RoomHeader} from "./RoomHeader.tsx";
 import {useAppDispatch, useAppSelector} from "../../store/Store.ts";
 import {USER_KEY} from "../../config/WSEventsEnum.ts";
 import {reLoginStorage} from "../../thunks/AuthThunk.ts";
-import {useEffect, useMemo} from "react";
+import {useEffect, useMemo, useState} from "react";
 import type {ChatMessage} from "../../types/Chat.ts";
 import {parseChatDate} from "../../utils/DateUtils.ts";
 import MessageList from "../chat/MessageList.tsx";
@@ -13,7 +13,14 @@ import type {RoomChatMessage, SendRoomChatResponseData} from "../../types/RoomMa
 import {addMessageToCurrentRoom} from "../../store/slice/RoomManagementSlice.ts";
 import {getRoomChatMesThunk, sendRoomChatThunk} from "../../thunks/RoomManagementThunk.ts";
 import {useParams} from "react-router";
+import {Search, X} from "lucide-react";
 
+const normalizeSearchText = (value: string): string =>
+    value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .toLocaleLowerCase("vi");
 
 export function RoomConversation() {
 
@@ -47,6 +54,10 @@ export function RoomConversation() {
 
     const currentRoomName = roomName ? decodeURIComponent(roomName) : "";
 
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+
     const displayRoomName = currentRoomName || "Loading";
 
     const isRoomMatched = Boolean(currentRoomName && room?.name === currentRoomName);
@@ -79,9 +90,22 @@ export function RoomConversation() {
 
     }, [room?.chatData, currentUsername]);
 
+    const normalizedSearchQuery = normalizeSearchText(searchQuery.trim());
+    const matchingMessages = useMemo(() => {
+        if (!normalizedSearchQuery) return messages;
+
+        return messages.filter(message =>
+            normalizeSearchText(message.content).includes(normalizedSearchQuery) ||
+            normalizeSearchText(message.sender).includes(normalizedSearchQuery)
+        );
+    }, [messages, normalizedSearchQuery]);
 
     const dispatch = useAppDispatch();
 
+    useEffect(() => {
+        setSearchQuery("");
+        setIsSearchOpen(false);
+    }, [currentRoomName]);
 
     useEffect(() => {
         if (!roomName) return;
@@ -147,8 +171,47 @@ export function RoomConversation() {
             <div className="d-flex flex-column flex-grow-1 h-100 border-end overflow-hidden">
 
                 <div className="flex-shrink-0 bg-white border-bottom">
-                    <RoomHeader name={displayRoomName} isRoomChat={true} membersCount={membersCount}/>
+                    <RoomHeader
+                        name={displayRoomName}
+                        isRoomChat={true}
+                        membersCount={membersCount}
+                        onSearchClick={() => setIsSearchOpen(true)}
+                    />
                 </div>
+
+                {isSearchOpen && (
+                    <div className="flex-shrink-0 bg-white px-3 py-2 border-bottom">
+                        <div className="d-flex align-items-center gap-2">
+                            <Search size={18} className="text-secondary flex-shrink-0" aria-hidden="true"/>
+                            <input
+                                type="search"
+                                className="form-control"
+                                value={searchQuery}
+                                onChange={event => setSearchQuery(event.target.value)}
+                                placeholder="Tìm tin nhắn hoặc tên người gửi..."
+                                aria-label="Tìm tin nhắn trong phòng"
+                                autoFocus
+                            />
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center"
+                                onClick={() => {
+                                    setSearchQuery("");
+                                    setIsSearchOpen(false);
+                                }}
+                                aria-label="Đóng tìm kiếm"
+                                title="Đóng tìm kiếm"
+                            >
+                                <X size={18}/>
+                            </button>
+                        </div>
+                        {normalizedSearchQuery && (
+                            <small className="d-block text-secondary mt-1" aria-live="polite">
+                                {matchingMessages.length} kết quả trong {messages.length} tin nhắn đã tải
+                            </small>
+                        )}
+                    </div>
+                )}
 
                 {loading && messages.length === 0 ? (
                     <div className="flex-grow-1 d-flex justify-content-center align-items-center">
@@ -158,11 +221,15 @@ export function RoomConversation() {
                     <div className="flex-grow-1 d-flex justify-content-center align-items-center text-danger">
                         {error}
                     </div>
+                ) : normalizedSearchQuery && matchingMessages.length === 0 ? (
+                    <div className="flex-grow-1 d-flex justify-content-center align-items-center text-secondary">
+                        Không tìm thấy tin nhắn phù hợp trong các tin nhắn đã tải.
+                    </div>
                 ) : (
 
                     <MessageList
                         key={currentRoomName}
-                        messages={messages}
+                        messages={matchingMessages}
                         showSender={true}
                         hasMoreMessages={hasMoreMessages}
                         loadingMoreMessages={loadingMoreMessages}

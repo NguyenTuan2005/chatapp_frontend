@@ -1,6 +1,6 @@
 
 import {Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { Users, Tag, Maximize2, Minimize2 } from 'lucide-react';
+import { Users, Search, Maximize2, Minimize2 } from 'lucide-react';
 import {useDispatch, useSelector} from "react-redux";
 import type {AppDispatch, RootState} from "../../store/Store.ts";
 import {reverse} from "../../store/slice/ChatInfoSidebarSlice.ts";
@@ -10,9 +10,10 @@ interface RoomHeaderPros{
     name : string;
     isRoomChat: boolean;
     membersCount: number;
+    onSearchClick: () => void;
 }
 
-export function RoomHeader({name,isRoomChat,membersCount}:RoomHeaderPros) {
+export function RoomHeader({name,isRoomChat,membersCount,onSearchClick}:RoomHeaderPros) {
 
     const dispatch = useDispatch<AppDispatch>();
     const reverseExpandStatusOfChatSideBarOnTheRight = ()=>{
@@ -48,11 +49,22 @@ export function RoomHeader({name,isRoomChat,membersCount}:RoomHeaderPros) {
 
                     <div className="vr mx-1" />
 
-                    <Tag size={16} color="#0F2942" role="button" />
+
                 </div>
             </div>
 
-            <div className="ms-auto">
+            <div className="ms-auto d-flex align-items-center gap-2">
+                <Button
+                    variant="light"
+                    size="sm"
+                    className="d-flex align-items-center justify-content-center border-0 rounded-circle p-2"
+                    onClick={onSearchClick}
+                    aria-label="Tìm tin nhắn trong phòng"
+                    title="Tìm tin nhắn"
+                >
+                    <Search size={18} color="#0F2942" />
+                </Button>
+
                 <OverlayTrigger
                     placement="bottom"
                     overlay={<Tooltip id="room-header-toggle-tooltip">{label}</Tooltip>}

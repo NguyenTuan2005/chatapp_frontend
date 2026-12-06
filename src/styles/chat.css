@@ -74,8 +74,7 @@
 
 .chat-message-content-area {
     width: 100%;
-    max-width: 1000px;
-    margin: 0 auto;
+    max-width: none;
     padding: 28px 32px;
 }
 
