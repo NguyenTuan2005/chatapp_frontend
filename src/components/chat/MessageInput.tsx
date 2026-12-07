@@ -101,11 +101,11 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
                     onSelect={onSend}
                 />
 
-                <button type="button" className="btn btn-link chat-toolbar-btn" title="Hình ảnh">
+                <button type="button" className="btn btn-link chat-toolbar-btn d-none" title="Hình ảnh">
                     <i className="bi bi-image"></i>
                 </button>
 
-                <button type="button" className="btn btn-link chat-toolbar-btn" title="Đính kèm">
+                <button type="button" className="btn btn-link chat-toolbar-btn d-none" title="Đính kèm">
                     <i className="bi bi-paperclip"></i>
                 </button>
 
