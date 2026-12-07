@@ -1,4 +1,4 @@
-import {createSlice} from "@reduxjs/toolkit";
+import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type {UserSidebar} from "../../types/SiderbarData.ts";
 import {checkUserOnlineThunk, getUserListThunk} from "../../thunks/SidebarThunk.ts";
 
@@ -24,7 +24,20 @@ const sidebarSlice = createSlice({
     reducers: {
         toggleSidebar: (state) => {
             state.collapsed = !state.collapsed;
-        }
+        },
+        addRoom: (state, action: PayloadAction<Omit<UserSidebar, "type">>) => {
+            const exists = state.users.some(
+                (user) => user.name === action.payload.name && user.type === 1
+            );
+            if (exists) return;
+
+            state.users.unshift({...action.payload, type: 1});
+        },
+        removeRoomByName: (state, action: PayloadAction<string>) => {
+            state.users = state.users.filter(
+                (user) => !(user.name === action.payload && user.type === 1)
+            );
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -53,5 +66,5 @@ const sidebarSlice = createSlice({
     },
 })
 
-export const {toggleSidebar} = sidebarSlice.actions;
+export const {toggleSidebar, removeRoomByName, addRoom} = sidebarSlice.actions;
 export default sidebarSlice.reducer;

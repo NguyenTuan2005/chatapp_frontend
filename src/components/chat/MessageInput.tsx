@@ -7,6 +7,7 @@ import { GifPickerButton } from "../custom_message/GifPickerButton.tsx";
 
 import "../../styles/MessageInput.css";
 import FormatToolbar from "../../utils/FormatToolbar.tsx";
+import {EmojiPickerButton} from "../custom_message/emoji/EmojiPickerButton.tsx";
 
 export type MessageFormat = "text" | "html";
 
@@ -14,7 +15,7 @@ export interface MessageInputProps {
     onSend: (content: string, format?: MessageFormat) => void;
 }
 
-// Có định dạng thì mới gửi HTML, không thì gửi text thường
+
 const hasFormatting = (editor: Editor) => {
     let formatted = false;
     editor.state.doc.descendants((node) => {
@@ -57,7 +58,7 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
 
                 if (event.key !== "Enter" || event.shiftKey || event.isComposing) return false;
 
-                // Đang trong danh sách: Enter xuống dòng mới, Ctrl + Enter để gửi
+
                 const { $from } = view.state.selection;
                 const inList = Array.from({ length: $from.depth + 1 }, (_, d) => $from.node(d))
                     .some((node) => node.type.name === "listItem");
@@ -88,7 +89,7 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
         }
     };
 
-    // Giữ cho phím Enter luôn gọi handleSend mới nhất
+
     useEffect(() => {
         sendRef.current = handleSend;
     });
@@ -96,9 +97,9 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
     return (
         <footer className="chat-input-area">
             <div className="chat-input-toolbar d-flex align-items-center gap-3 px-3 pt-2 pb-1">
-                <button type="button" className="btn btn-link chat-toolbar-btn" title="Emoji">
-                    <i className="bi bi-emoji-smile"></i>
-                </button>
+                <EmojiPickerButton
+                    onSelect={onSend}
+                />
 
                 <button type="button" className="btn btn-link chat-toolbar-btn" title="Hình ảnh">
                     <i className="bi bi-image"></i>

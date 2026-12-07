@@ -3,6 +3,7 @@ import { Button } from "react-bootstrap";
 import { useAppDispatch } from "../../store/Store.ts";
 import { outRoomThunk } from "../../thunks/RoomManagementThunk.ts";
 import {useNavigate} from "react-router";
+import {removeRoomByName} from "../../store/slice/SidebarSlice.ts";
 
 export interface OutRoomProps {
     roomName: string;
@@ -19,9 +20,10 @@ export function OutRoom({ roomName }: OutRoomProps) {
         setIsLoading(true);
         try {
             await dispatch(outRoomThunk(roomName)).unwrap();
+            dispatch(removeRoomByName(roomName));
             navigate(`/chat/room/out-room-success/${roomName}`)
         } catch (err) {
-            setError(typeof err === "string" ? err : "Rời phòng thất bại!");
+            setError("Rời phòng thất bại! (Nếu bạn là chủ phòng sẽ không thể rời phòng)");
         } finally {
             setIsLoading(false);
         }
