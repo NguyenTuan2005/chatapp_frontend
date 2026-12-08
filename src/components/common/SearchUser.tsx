@@ -43,7 +43,7 @@ function SearchUser({ onSearch }: SearchUserProps) {
     };
 
     return (
-        <Form onSubmit={handleSubmit} className="px-3 py-2">
+        <Form onSubmit={handleSubmit} className="px-1 py-2">
             <InputGroup size="sm">
                 <Form.Control
                     type="text"
@@ -53,7 +53,7 @@ function SearchUser({ onSearch }: SearchUserProps) {
                     disabled={loading}
                     aria-label="Tìm người dùng"
                 />
-                <Button type="submit" disabled={loading || !trimmed}>
+                <Button type="submit" disabled={loading || !trimmed} className="pb-2">
                     {loading ? <Spinner animation="border" size="sm" /> : <Search />}
                 </Button>
             </InputGroup>

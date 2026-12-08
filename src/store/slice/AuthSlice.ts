@@ -49,7 +49,6 @@ const authSlice = createSlice({
                 state.loading = false;
                 state.isAuthenticated = false;
                 state.reLoginCode = null;
-                state.error = action.payload ?? "Login failed";
                 state.error = action.payload === "Login error, Wrong Username or Password"
                     ? ErrorMessage.LOGIN_ERROR
                     : "Đăng nhập thất bại";

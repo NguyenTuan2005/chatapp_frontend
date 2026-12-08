@@ -36,9 +36,9 @@ const sidebarSlice = createSlice({
                 state.loading = false;
                 state.users = action.payload;
             })
-            .addCase(getUserListThunk.rejected, (state, action) => {
+            .addCase(getUserListThunk.rejected, (state) => {
                 state.loading = false;
-                state.error = action.payload ?? "get user list failed";
+                state.users = [];
             });
         builder
             .addCase(checkUserOnlineThunk.pending, (state) => {
