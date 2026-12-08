@@ -26,6 +26,9 @@ export function OutRoom({ roomName }: OutRoomProps) {
             setError("Rời phòng thất bại! (Nếu bạn là chủ phòng sẽ không thể rời phòng)");
         } finally {
             setIsLoading(false);
+            setTimeout(() => {
+                setError("");
+            }, 3000);
         }
     };
 

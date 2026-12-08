@@ -5,6 +5,8 @@ import { useAppDispatch, useAppSelector } from "../../store/Store.ts";
 import { createRoomThunk } from "../../thunks/RoomManagementThunk.ts";
 import { clearError } from "../../store/slice/RoomManagementSlice.ts";
 import type { Room } from "../../types/RoomManagementData.ts";
+import {useNavigate} from "react-router";
+import {addRoom} from "../../store/slice/SidebarSlice.ts";
 
 export interface CreateRoomProps {
     show?: boolean;
@@ -30,6 +32,8 @@ export const CreateRoom = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const isVisible = show !== undefined ? show : internalShow;
+
+    const navigate  = useNavigate();
 
     const handleClose = () => {
         setRoomName("");
@@ -92,6 +96,14 @@ export const CreateRoom = ({
 
             setSuccessMessage(`Tạo phòng "${createdRoom.name}" thành công!`);
             setRoomName("");
+
+
+            dispatch(addRoom({
+                name: createdRoom.name,
+                actionTime: new Date().toISOString()
+            }));
+
+            navigate(`/chat/room/${createdRoom.name}`)
 
             setTimeout(() => {
                 onSuccess?.(createdRoom);
