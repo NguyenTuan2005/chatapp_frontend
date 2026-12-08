@@ -2,7 +2,6 @@
 import {Accordion} from 'react-bootstrap';
 import {RoomInfoSidebarHeader} from "./RoomInfoSidebarHeader.tsx";
 import {AccordionManagementRoomMembers} from "./ManagementRoomMember.tsx";
-import {RoomNewsBroad} from "./RoomNewsBroad.tsx";
 import {useSelector} from "react-redux";
 import {type RootState} from "../../store/Store.ts";
 
@@ -40,7 +39,7 @@ export function RoomInfoSidebar() {
 
                 <div style={{ height: '8px', backgroundColor: '#F0F2F5' }}></div>
 
-                <RoomNewsBroad info={{ roomName }} />
+                {/*<RoomNewsBroad info={{ roomName }} />*/}
             </Accordion>
         </div>
     );

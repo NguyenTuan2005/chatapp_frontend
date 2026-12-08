@@ -1,0 +1,30 @@
+.chat-editor { flex: 1; min-width: 0; max-height: 150px; overflow-y: auto; }
+.chat-editor.is-expanded { height: 300px; max-height: 300px; }
+.chat-editor .tiptap { outline: none; min-height: 24px; height: 100%; }
+.chat-editor p, .chat-html p { margin: 0; }
+.chat-editor ul, .chat-editor ol,
+.chat-html ul, .chat-html ol { margin: 0; padding-left: 1.5rem; }
+
+.chat-editor p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: #7589a3;
+    float: left;
+    height: 0;
+    pointer-events: none;
+}
+
+.chat-toolbar-btn.is-active { background: #e5f1ff; color: #005ae0; }
+
+.chat-color-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    z-index: 10;
+}
+.chat-color-dot { width: 20px; height: 20px; border: 0; border-radius: 50%; }
