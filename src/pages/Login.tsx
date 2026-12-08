@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import {useState, type FormEvent, useEffect} from "react";
 import { Alert, Button, Card, Col, Container, Form, InputGroup, Row, Spinner } from "react-bootstrap";
 import {
     BoxArrowInRight,
@@ -24,6 +24,16 @@ function Login() {
 
     const userInvalid = submitted && !user.trim();
     const passInvalid = submitted && !pass;
+
+    const [show, setShow] = useState(false);
+
+    useEffect(() => {
+        if (error) {
+            setShow(true);
+            const timer = setTimeout(() => setShow(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [error]);
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -97,7 +107,12 @@ function Login() {
                                 </Form.Group>
 
                                 {error && (
-                                    <Alert variant="danger" className="py-2 d-flex align-items-center">
+                                    <Alert
+                                        variant="danger"
+                                        show={show}
+                                        className="py-2 d-flex align-items-center"
+                                        onClose={() => setShow(false)}
+                                    >
                                         <ExclamationCircleFill className="me-2" />
                                         {error}
                                     </Alert>

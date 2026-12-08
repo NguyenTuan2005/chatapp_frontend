@@ -147,7 +147,7 @@ function Sidebar() {
     };
 
     const width = collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH;
-    const statusText = isOnline ? "Trực tiếp" : "Mất kết nối";
+    const statusText = isOnline ? "Trực tuyến" : "Mất kết nối";
 
     // @ts-ignore
     return (
@@ -180,14 +180,16 @@ function Sidebar() {
 
             {!collapsed && (
                 <div
-                    className="d-flex px-3 py-2"
+                    className="d-flex px-3 py-2 justify-content-center align-items-center"
                     style={{
                         gap: "1px",
                     }}
                 >
                     <SearchUser onSearch={checkUserExist} />
-                    <CreateRoom />
-                    <JoinRoom />
+                    <div className="hstack h-100 gap-1 align-items-start mt-2">
+                        <CreateRoom />
+                        <JoinRoom />
+                    </div>
                 </div>
             )}
 

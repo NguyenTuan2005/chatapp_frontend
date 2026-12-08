@@ -220,7 +220,7 @@ export const CreateRoom = ({
                 <Button
                     variant="primary"
                     onClick={() => setInternalShow(true)}
-                    className="d-inline-flex align-items-center gap-2"
+                    className="d-inline-flex align-items-center gap-2 px-2 py-1"
                 >
 
                     <OverlayTrigger

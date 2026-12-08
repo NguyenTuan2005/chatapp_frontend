@@ -48,3 +48,9 @@ export enum ChatMessageType {
     REPLY_MESSAGE= "REPLY_MESSAGE",
     BANK_CARD = "BANK_CARD"
 }
+
+// @ts-ignore
+export enum ErrorMessage {
+    USER_EXITS = "Người dùng đã tồn tại",
+    LOGIN_ERROR = "Sai thông tin người dùng hoặc mật khẩu"
+}
