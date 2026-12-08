@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import {useState, type FormEvent, useEffect} from "react";
 import { Button, Form, InputGroup, Spinner } from "react-bootstrap";
 import { Search } from "react-bootstrap-icons";
 import { useAppSelector } from "../../store/Store.ts";
@@ -11,6 +11,18 @@ function SearchUser({ onSearch }: SearchUserProps) {
     const [username, setUsername] = useState("");
     const [notFound, setNotFound] = useState(false);
     const loading = useAppSelector((state) => state.auth.loading);
+    const [showNotFound, setShowNotFound] = useState(false);
+
+    useEffect(() => {
+        if (notFound) {
+            setShowNotFound(true);
+            const timer = setTimeout(() => {
+                setShowNotFound(false);
+                setNotFound(false);
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [notFound]);
 
     const trimmed = username.trim();
 
@@ -31,7 +43,7 @@ function SearchUser({ onSearch }: SearchUserProps) {
     };
 
     return (
-        <Form onSubmit={handleSubmit} className="px-3 py-2 border-bottom">
+        <Form onSubmit={handleSubmit} className="px-1 py-2">
             <InputGroup size="sm">
                 <Form.Control
                     type="text"
@@ -41,12 +53,12 @@ function SearchUser({ onSearch }: SearchUserProps) {
                     disabled={loading}
                     aria-label="Tìm người dùng"
                 />
-                <Button type="submit" disabled={loading || !trimmed}>
+                <Button type="submit" disabled={loading || !trimmed} className="pb-2">
                     {loading ? <Spinner animation="border" size="sm" /> : <Search />}
                 </Button>
             </InputGroup>
 
-            {notFound && (
+            {showNotFound && (
                 <Form.Text className="text-danger">Không tìm thấy người dùng</Form.Text>
             )}
         </Form>

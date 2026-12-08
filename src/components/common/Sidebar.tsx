@@ -72,7 +72,7 @@ function Sidebar() {
 
         const poll = async () => {
             await dispatch(checkUserOnlineThunk(currentUser)).catch(() => {});
-            if (!stopped) timer = setTimeout(poll, 30000);
+            if (!stopped) timer = setTimeout(poll, 20000);
         };
 
         poll();
@@ -147,7 +147,7 @@ function Sidebar() {
     };
 
     const width = collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH;
-    const statusText = isOnline ? "Trực tiếp" : "Mất kết nối";
+    const statusText = isOnline ? "Trực tuyến" : "Mất kết nối";
 
     // @ts-ignore
     return (
@@ -180,14 +180,16 @@ function Sidebar() {
 
             {!collapsed && (
                 <div
-                    className="d-flex px-3 py-2"
+                    className="d-flex p-2 justify-content-center align-items-center border-bottom"
                     style={{
                         gap: "1px",
                     }}
                 >
                     <SearchUser onSearch={checkUserExist} />
-                    <CreateRoom />
-                    <JoinRoom />
+                    <div className="hstack h-100 gap-1 align-items-start mt-2">
+                        <CreateRoom />
+                        <JoinRoom />
+                    </div>
                 </div>
             )}
 
@@ -320,7 +322,7 @@ function Sidebar() {
                     </Badge>
 
                     <Button
-                        variant="outline-danger"
+                        variant="outline-secondary"
                         size="sm"
                         className="d-inline-flex align-items-center"
                         onClick={() => setShowLogoutModal(true)}
@@ -343,7 +345,7 @@ function Sidebar() {
                 <Modal.Body>Bạn có chắc chắn muốn đăng xuất không?</Modal.Body>
                 <Modal.Footer>
                     <Button
-                        variant="secondary"
+                        variant="outline-secondary"
                         onClick={() => setShowLogoutModal(false)}
                         disabled={loggingOut}
                     >

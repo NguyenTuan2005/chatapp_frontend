@@ -342,7 +342,7 @@ export const JoinRoom = ({
                         onClick={() =>
                             setInternalShow(true)
                         }
-                        className="d-inline-flex align-items-center gap-2"
+                        className="d-inline-flex align-items-center gap-2 p-2"
                     >
                         <OverlayTrigger
                             placement="top"
