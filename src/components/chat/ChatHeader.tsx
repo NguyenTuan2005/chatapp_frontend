@@ -1,12 +1,14 @@
 import {useAppDispatch, useAppSelector} from "../../store/Store.ts";
 import {useEffect} from "react";
 import {checkChatUserOnline} from "../../thunks/ChatThunk.ts";
+import {Search} from "lucide-react";
 
 interface ChatHeaderProps {
     username: string;
+    onSearchClick: () => void;
 }
 
-const ChatHeader = ({username}:ChatHeaderProps) => {
+const ChatHeader = ({username, onSearchClick}:ChatHeaderProps) => {
 
     const dispatch = useAppDispatch();
     const isOnline = useAppSelector((state) => state.chat.isOnline);
@@ -53,8 +55,12 @@ const ChatHeader = ({username}:ChatHeaderProps) => {
 
             <div className="d-flex align-items-center gap-2">
 
-                <button className="btn btn-link chat-action-btn" title="Tìm kiếm">
-                    <i className="bi bi-search"></i>
+                <button className="btn btn-link chat-action-btn" title="Tìm kiếm"
+                    type="button"
+                    aria-label="Tìm tin nhắn trong cuộc trò chuyện"
+                    onClick={onSearchClick}
+                >
+                    <Search size={18}/>
                 </button>
 
                 <button className="btn btn-link chat-action-btn" title="Tùy chọn">
