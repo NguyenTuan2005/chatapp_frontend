@@ -62,11 +62,6 @@ const ChatHeader = ({username, onSearchClick}:ChatHeaderProps) => {
                 >
                     <Search size={18}/>
                 </button>
-
-                <button className="btn btn-link chat-action-btn" title="Tùy chọn">
-                    <i className="bi bi-three-dots"></i>
-                </button>
-
             </div>
         </header>
     );
