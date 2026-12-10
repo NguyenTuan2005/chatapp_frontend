@@ -7,7 +7,6 @@ import { GifPickerButton } from "../custom_message/GifPickerButton.tsx";
 
 import "../../styles/MessageInput.css";
 import FormatToolbar from "../../utils/FormatToolbar.tsx";
-import {EmojiPickerButton} from "../custom_message/emoji/EmojiPickerButton.tsx";
 
 export type MessageFormat = "text" | "html";
 
@@ -97,9 +96,6 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
     return (
         <footer className="chat-input-area">
             <div className="chat-input-toolbar d-flex align-items-center gap-3 px-3 pt-2 pb-1">
-                <EmojiPickerButton
-                    onSelect={onSend}
-                />
 
                 <button type="button" className="btn btn-link chat-toolbar-btn d-none" title="Hình ảnh">
                     <i className="bi bi-image"></i>

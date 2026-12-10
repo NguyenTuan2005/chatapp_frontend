@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Grid } from "@giphy/react-components";
 import { GiphyFetch } from "@giphy/js-fetch-api";
 import { Search, Smile } from "lucide-react";
@@ -10,48 +10,35 @@ interface GifPickerProps {
 
 type PickerTab = "GIF" | "STICKER";
 
-export function GifPicker({
-                              onSelect,
-                              onClose,
-                          }: GifPickerProps) {
+export function GifPicker({ onSelect, onClose }: GifPickerProps) {
     const [tab, setTab] = useState<PickerTab>("GIF");
-    const [keyword, setKeyword] = useState("");
+
+    const [input, setInput] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
 
     const apiKey = import.meta.env.VITE_GIPHY_API_KEY;
 
-    const gf = new GiphyFetch(apiKey);
+    const gf = useMemo(() => new GiphyFetch(apiKey), [apiKey]);
 
     const fetchGifs = (offset: number) => {
-        const query = keyword.trim() || (tab === "STICKER" ? "cat" : "funny");
+        const type = tab === "STICKER" ? "stickers" : "gifs";
 
-        if (tab === "STICKER") {
-            return gf.search(query + " sticker", {
-                offset,
-                limit: 12,
-            });
+        if (!searchTerm) {
+            return gf.trending({ offset, limit: 12, type });
         }
 
-        return gf.search(query, {
-            offset,
-            limit: 12,
-        });
+        return gf.search(searchTerm, { offset, limit: 12, type });
     };
 
-    const handleSearch = (
-        event: React.FormEvent<HTMLFormElement>
-    ) => {
+    const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        setKeyword((value) => value.trim());
+        setSearchTerm(input.trim());
     };
 
     return (
         <div
             className="bg-white border rounded-3 shadow"
-            style={{
-                width: 360,
-                maxHeight: 450,
-                overflow: "hidden",
-            }}
+            style={{ width: 360, maxHeight: 450, overflow: "hidden" }}
         >
             <div className="p-2 border-bottom">
                 <form onSubmit={handleSearch}>
@@ -63,26 +50,19 @@ export function GifPicker({
                         <input
                             type="text"
                             className="form-control"
-                            placeholder={
-                                tab === "GIF"
-                                    ? "Tìm GIF..."
-                                    : "Tìm sticker..."
-                            }
-                            value={keyword}
-                            onChange={(e) =>
-                                setKeyword(e.target.value)
-                            }
+                            placeholder={tab === "GIF" ? "Tìm GIF..." : "Tìm sticker..."}
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
                         />
                     </div>
                 </form>
             </div>
+
             <div className="d-flex border-bottom">
                 <button
                     type="button"
                     className={`btn btn-sm flex-fill rounded-0 ${
-                        tab === "GIF"
-                            ? "fw-bold text-primary"
-                            : "text-secondary"
+                        tab === "GIF" ? "fw-bold text-primary" : "text-secondary"
                     }`}
                     onClick={() => setTab("GIF")}
                 >
@@ -92,9 +72,7 @@ export function GifPicker({
                 <button
                     type="button"
                     className={`btn btn-sm flex-fill rounded-0 ${
-                        tab === "STICKER"
-                            ? "fw-bold text-primary"
-                            : "text-secondary"
+                        tab === "STICKER" ? "fw-bold text-primary" : "text-secondary"
                     }`}
                     onClick={() => setTab("STICKER")}
                 >
@@ -103,14 +81,9 @@ export function GifPicker({
                 </button>
             </div>
 
-            <div
-                style={{
-                    height: 340,
-                    overflowY: "auto",
-                    padding: 6,
-                }}
-            >
+            <div style={{ height: 340, overflowY: "auto", padding: 6 }}>
                 <Grid
+                    key={`${tab}-${searchTerm}`}
                     width={340}
                     columns={3}
                     gutter={6}
@@ -119,21 +92,15 @@ export function GifPicker({
                     hideAttribution={false}
                     onGifClick={(gif, e) => {
                         e.preventDefault();
-
-                        onSelect(
-                            gif.images.original.url
-                        );
-
+                        onSelect(gif.images.original.url);
                         onClose?.();
                     }}
                 />
             </div>
+
             <div
                 className="text-center border-top py-1"
-                style={{
-                    fontSize: 10,
-                    color: "#999",
-                }}
+                style={{ fontSize: 10, color: "#999" }}
             >
                 Powered by GIPHY
             </div>
