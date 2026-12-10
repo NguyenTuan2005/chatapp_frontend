@@ -14,6 +14,9 @@ export interface MessageInputProps {
     onSend: (content: string, format?: MessageFormat) => void;
 }
 
+const MAX_MESSAGE_LENGTH = 2000;
+
+const getCharacterCount = (value: string): number => Array.from(value).length;
 
 const hasFormatting = (editor: Editor) => {
     let formatted = false;
@@ -28,6 +31,7 @@ const hasFormatting = (editor: Editor) => {
 const MessageInput = ({ onSend }: MessageInputProps) => {
     const [showFormat, setShowFormat] = useState(false);
     const [expanded, setExpanded] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
     const sendRef = useRef<() => void>(() => {});
 
     const editor = useEditor({
@@ -47,6 +51,12 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
                 placeholder: "Nhập tin nhắn... (Ctrl + Shift + X để định dạng)",
             }),
         ],
+        onUpdate: ({ editor: updatedEditor }) => {
+            const text = updatedEditor.getText({ blockSeparator: "\n" }).trim();
+            if (getCharacterCount(text) <= MAX_MESSAGE_LENGTH) {
+                setValidationError(null);
+            }
+        },
         editorProps: {
             handleKeyDown: (view, event) => {
                 if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "x") {
@@ -76,13 +86,33 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
         const text = editor.getText({ blockSeparator: "\n" }).trim();
         if (!text) return;
 
+        if (getCharacterCount(text) > MAX_MESSAGE_LENGTH) {
+            setValidationError(`Tin nhắn không được vượt quá ${MAX_MESSAGE_LENGTH} ký tự.`);
+            return;
+        }
+
         try {
             if (hasFormatting(editor)) {
                 onSend(editor.getHTML(), "html");
             } else {
                 onSend(text, "text");
             }
+            setValidationError(null);
             editor.commands.clearContent();
+        } catch (error) {
+            console.error("Cannot send message:", error);
+        }
+    };
+
+    const handleGifSelect = (content: string) => {
+        if (getCharacterCount(content) > MAX_MESSAGE_LENGTH) {
+            setValidationError(`Tin nhắn không được vượt quá ${MAX_MESSAGE_LENGTH} ký tự.`);
+            return;
+        }
+
+        try {
+            onSend(content);
+            setValidationError(null);
         } catch (error) {
             console.error("Cannot send message:", error);
         }
@@ -105,7 +135,7 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
                     <i className="bi bi-paperclip"></i>
                 </button>
 
-                <GifPickerButton onSelect={onSend} />
+                <GifPickerButton onSelect={handleGifSelect} />
 
                 <button
                     type="button"
@@ -135,6 +165,12 @@ const MessageInput = ({ onSend }: MessageInputProps) => {
                     <i className="bi bi-send-fill"></i>
                 </button>
             </div>
+
+            {validationError && (
+                <div className="text-danger small px-3 pb-2" role="alert">
+                    {validationError}
+                </div>
+            )}
 
             {showFormat && editor && (
                 <FormatToolbar
