@@ -12,7 +12,7 @@ import {
 } from "react-bootstrap-icons";
 import { useAppDispatch, useAppSelector } from "../../store/Store.ts";
 import {checkUserOnlineThunk, getUserListThunk} from "../../thunks/SidebarThunk.ts";
-import {toggleSidebar} from "../../store/slice/SidebarSlice.ts";
+import {clearConversationNew, clearRoomNew, toggleSidebar} from "../../store/slice/SidebarSlice.ts";
 import type {UserSidebar} from "../../types/SiderbarData.ts";
 import {AvatarChatImage} from "./AvatarChatImage.tsx";
 import CreateRoom from "../room/CreateRoom.tsx";
@@ -56,6 +56,8 @@ function Sidebar() {
     const loading = useAppSelector((state) => state.sidebar.loading);
     const isOnline = useAppSelector((state) => state.sidebar.isOnline);
     const collapsed = useAppSelector((state) => state.sidebar.collapsed);
+    const newMessageUsernames = useAppSelector((state) => state.sidebar.newMessageUsernames);
+    const newMessageRoomNames = useAppSelector((state) => state.sidebar.newMessageRoomNames);
     const currentUser = reLoginStorage.get(USER_KEY);
 
     const navigate = useNavigate();
@@ -132,12 +134,12 @@ function Sidebar() {
 
         switch (userSidebar.type) {
             case 1 : {
-
+                dispatch(clearRoomNew(userSidebar.name));
                 navigate(`/chat/room/${conversationName}`)
                 break;
             }
             case 0 : {
-
+                dispatch(clearConversationNew(userSidebar.name));
                 navigate(`/chat/people/${conversationName}`)
                 break;
             }
@@ -216,6 +218,8 @@ function Sidebar() {
                             const Icon = isRoom ? PeopleFill : PersonCircle;
                             const itemKey = `${item.type}-${item.name}`;
 
+                            const hasNewMessage = isRoom ? newMessageRoomNames.includes(item.name) : newMessageUsernames.includes(item.name);
+
                             const avatar = (
                                 <div
                                     className={`rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 ${
@@ -269,13 +273,21 @@ function Sidebar() {
                                                 {formatTime(item.actionTime)}
                                             </small>
                                         </div>
-                                        <Badge
-                                            bg={isRoom ? "primary" : "success"}
-                                            pill
-                                            className="fw-normal"
-                                        >
-                                            {isRoom ? "Phòng" : ""}
-                                        </Badge>
+                                        {(isRoom || hasNewMessage) && (
+                                            <div className="d-flex align-items-center justify-content-between mt-1">
+                                                {isRoom ? (
+                                                    <Badge bg="primary" pill className="fw-normal">
+                                                        Phòng
+                                                    </Badge>
+                                                ) : <span />}
+
+                                                {hasNewMessage && (
+                                                    <Badge bg="danger" pill className="fw-normal ms-auto">
+                                                        Mới
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 </ListGroup.Item>
                             );

@@ -8,14 +8,23 @@ import {reLoginStorage} from "../../thunks/AuthThunk.ts";
 import {useParams} from "react-router";
 import {useAppDispatch, useAppSelector} from "../../store/Store.ts";
 import {addMessage, clearMessages} from "../../store/slice/ChatSlice.ts";
-import {useEffect} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {getPeopleMessagesThunk} from "../../thunks/ChatThunk.ts";
+import {Search, X} from "lucide-react";
+
+const normalizeSearchText = (value: string): string =>
+    value.normalize("NFD")
+         .replace(/[\u0300-\u036f]/g, "")
+         .replace(/đ/g, "d")
+         .toLocaleLowerCase("vi");
 
 const ChatConversation = () => {
 
     const { username: recipientUsername } = useParams();
 
     const currentUsername = reLoginStorage.get(USER_KEY);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     const dispatch = useAppDispatch();
 
@@ -29,6 +38,22 @@ const ChatConversation = () => {
     } = useAppSelector(
         state => state.chat
     );
+
+    const normalizedSearchQuery = normalizeSearchText(searchQuery.trim());
+
+    const matchingMessages = useMemo(() => {
+        if (!normalizedSearchQuery) return messages;
+
+        return messages.filter(message =>
+            normalizeSearchText(message.content).includes(normalizedSearchQuery) ||
+            normalizeSearchText(message.sender).includes(normalizedSearchQuery)
+        );
+    }, [messages, normalizedSearchQuery]);
+
+    useEffect(() => {
+        setSearchQuery("");
+        setIsSearchOpen(false);
+    }, [recipientUsername]);
 
     useEffect(() => {
         if (!recipientUsername || !currentUsername) {
@@ -121,7 +146,40 @@ const ChatConversation = () => {
     return (
         <section className="chat-conversation d-flex flex-column">
 
-            <ChatHeader username={recipientUsername ?? ""}/>
+            <ChatHeader
+                username={recipientUsername ?? ""}
+                onSearchClick={() => setIsSearchOpen(true)}
+            />
+
+            {isSearchOpen && (
+                <div className="flex-shrink-0 bg-white px-3 py-2 border-bottom">
+                    <div className="d-flex align-items-center gap-2">
+                        <Search size={18} className="text-secondary flex-shrink-0" aria-hidden="true"/>
+                        <input type="search" className="form-control"
+                            value={searchQuery}
+                            placeholder="Tìm tin nhắn hoặc tên người gửi..."
+                            aria-label="Tìm tin nhắn trong cuộc trò chuyện"
+                            autoFocus
+                            onChange={event => setSearchQuery(event.target.value)}
+                        />
+                        <button type="button" className="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center"
+                            aria-label="Đóng tìm kiếm"
+                            title="Đóng tìm kiếm"
+                            onClick={() => {
+                                setSearchQuery("");
+                                setIsSearchOpen(false);
+                            }}
+                        >
+                            <X size={18}/>
+                        </button>
+                    </div>
+                    {normalizedSearchQuery && (
+                        <small className="d-block text-secondary mt-1" aria-live="polite">
+                            {matchingMessages.length} kết quả trong {messages.length} tin nhắn đã tải
+                        </small>
+                    )}
+                </div>
+            )}
 
             {loading && (
                 <div className="text-center p-3">
@@ -135,12 +193,18 @@ const ChatConversation = () => {
                 </div>
             )}
 
-            <MessageList
-                messages={messages}
-                hasMoreMessages={hasMoreMessages}
-                loadingMoreMessages={loadingMoreMessages}
-                onLoadMore={handleLoadMoreMessages}
-            />
+            {normalizedSearchQuery && matchingMessages.length === 0 ? (
+                <div className="flex-grow-1 d-flex justify-content-center align-items-center text-secondary">
+                    Không tìm thấy tin nhắn phù hợp trong các tin nhắn đã tải.
+                </div>
+            ) : (
+                <MessageList
+                    messages={matchingMessages}
+                    hasMoreMessages={hasMoreMessages && !normalizedSearchQuery}
+                    loadingMoreMessages={loadingMoreMessages}
+                    onLoadMore={handleLoadMoreMessages}
+                />
+            )}
 
             <MessageInput onSend={handleSendMessage} />
 
