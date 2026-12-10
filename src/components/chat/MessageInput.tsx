@@ -7,7 +7,6 @@ import { GifPickerButton } from "../custom_message/GifPickerButton.tsx";
 
 import "../../styles/MessageInput.css";
 import FormatToolbar from "../../utils/FormatToolbar.tsx";
-import {EmojiPickerButton} from "../custom_message/emoji/EmojiPickerButton.tsx";
 
 export type MessageFormat = "text" | "html";
 
