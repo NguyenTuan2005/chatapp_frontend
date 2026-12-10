@@ -119,6 +119,10 @@ export function RoomConversation() {
     useEffect(() => {
         const unsubscribe = RoomManagementService.onRoomMessage(
             (response: SendRoomChatResponseData) => {
+                if (response.name === currentUsername) {
+                    return;
+                }
+
                 const newMessage = {
                     name: response.name,
                     to: response.to,
@@ -132,7 +136,7 @@ export function RoomConversation() {
         );
 
         return unsubscribe;
-    }, [dispatch]);
+    }, [currentUsername, dispatch]);
 
     const handleSendMessage = (content: string): void => {
         if (!room?.name) return;
