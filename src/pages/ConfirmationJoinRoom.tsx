@@ -4,6 +4,7 @@ import {Alert, Button, Card, Spinner} from "react-bootstrap";
 import {AlertCircle, CheckCircle2, LogIn, Users} from "lucide-react";
 import {joinRoomThunk} from "../thunks/RoomManagementThunk.ts";
 import {useAppDispatch} from "../store/Store.ts";
+import {addRoom} from "../store/slice/SidebarSlice.ts";
 
 export interface ConfirmationJoinRoomPros{
     isRejoin : boolean
@@ -39,6 +40,13 @@ export function ConfirmationJoinRoom({ isRejoin = false}: ConfirmationJoinRoomPr
         try {
             const room = await dispatch(joinRoomThunk(roomName)).unwrap();
             setSuccess(`Tham gia phòng "${room.name}" thành công!`);
+
+            dispatch(addRoom({
+                name: room.name,
+                actionTime: new Date().toISOString()
+            }));
+
+
             setTimeout(() => navigate(`/chat/room/${room.name}`), 1000);
         } catch (err) {
             setError(

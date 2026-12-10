@@ -13,6 +13,8 @@ import {
 
 import { clearError } from "../../store/slice/RoomManagementSlice.ts";
 import type { Room } from "../../types/RoomManagementData.ts";
+import {addRoom} from "../../store/slice/SidebarSlice.ts";
+import {useNavigate} from "react-router";
 
 export interface JoinRoomProps {
     show?: boolean;
@@ -33,7 +35,7 @@ export const JoinRoom = ({
     const serverError = useAppSelector(
         (state) => state.roomManagement.error
     );
-
+    const navigate = useNavigate();
     const [internalShow, setInternalShow] = useState(false);
     const [roomName, setRoomName] = useState("");
     const [localError, setLocalError] = useState<string | null>(null);
@@ -139,9 +141,18 @@ export const JoinRoom = ({
                 joinRoomThunk(trimmedName)
             ).unwrap();
 
+
+            dispatch(addRoom({
+                name: joinedRoom.name,
+                actionTime: new Date().toISOString()
+            }));
+
+
             setSuccessMessage(
                 `Tham gia phòng "${joinedRoom.name}" thành công!`
             );
+
+            setTimeout(() => navigate(`/chat/room/${joinedRoom.name}`), 1000);
 
             setRoomName("");
 
@@ -331,7 +342,7 @@ export const JoinRoom = ({
                         onClick={() =>
                             setInternalShow(true)
                         }
-                        className="d-inline-flex align-items-center gap-2"
+                        className="d-inline-flex align-items-center gap-2 p-2"
                     >
                         <OverlayTrigger
                             placement="top"

@@ -70,7 +70,20 @@ const sidebarSlice = createSlice({
             state.newMessageRoomNames = state.newMessageRoomNames.filter(
                 roomName => roomName !== action.payload
             );
-        }
+        },
+        addRoom: (state, action: PayloadAction<Omit<UserSidebar, "type">>) => {
+            const exists = state.users.some(
+                (user) => user.name === action.payload.name && user.type === 1
+            );
+            if (exists) return;
+
+            state.users.unshift({...action.payload, type: 1});
+        },
+        removeRoomByName: (state, action: PayloadAction<string>) => {
+            state.users = state.users.filter(
+                (user) => !(user.name === action.payload && user.type === 1)
+            );
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -105,9 +118,9 @@ const sidebarSlice = createSlice({
                     ...newMessageRooms.filter(user => !fetchedConversations.has(`1-${user.name}`))
                 ];
             })
-            .addCase(getUserListThunk.rejected, (state, action) => {
+            .addCase(getUserListThunk.rejected, (state) => {
                 state.loading = false;
-                state.error = action.payload ?? "get user list failed";
+                state.users = [];
             });
         builder
             .addCase(checkUserOnlineThunk.pending, (state) => {
@@ -122,5 +135,5 @@ const sidebarSlice = createSlice({
     },
 })
 
-export const {toggleSidebar, markConversationNew, clearConversationNew, markRoomNew, clearRoomNew} = sidebarSlice.actions;
+export const {toggleSidebar, markConversationNew, clearConversationNew, markRoomNew, clearRoomNew, removeRoomByName, addRoom} = sidebarSlice.actions;
 export default sidebarSlice.reducer;

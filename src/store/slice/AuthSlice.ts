@@ -7,7 +7,7 @@ import {
     reLoginStorage,
     reloginThunk
 } from "../../thunks/AuthThunk.ts";
-import {KEY, USER_KEY} from "../../config/WSEventsEnum.ts";
+import {ErrorMessage, KEY, USER_KEY} from "../../config/WSEventsEnum.ts";
 
 interface AuthState {
     isAuthenticated: boolean;
@@ -49,7 +49,9 @@ const authSlice = createSlice({
                 state.loading = false;
                 state.isAuthenticated = false;
                 state.reLoginCode = null;
-                state.error = action.payload ?? "Login failed";
+                state.error = action.payload === "Login error, Wrong Username or Password"
+                    ? ErrorMessage.LOGIN_ERROR
+                    : "Đăng nhập thất bại";
             });
         builder
             .addCase(reloginThunk.pending, (state) => {
@@ -108,7 +110,10 @@ const authSlice = createSlice({
             })
             .addCase(registerThunk.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload ?? "Register failed";
+                state.error =
+                    action.payload === "User already exists!"
+                        ? ErrorMessage.USER_EXITS
+                        : "Đăng ký thất bại";
             });
     },
 });
