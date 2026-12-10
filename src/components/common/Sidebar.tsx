@@ -12,7 +12,7 @@ import {
 } from "react-bootstrap-icons";
 import { useAppDispatch, useAppSelector } from "../../store/Store.ts";
 import {checkUserOnlineThunk, getUserListThunk} from "../../thunks/SidebarThunk.ts";
-import {clearConversationNew, toggleSidebar} from "../../store/slice/SidebarSlice.ts";
+import {clearConversationNew, clearRoomNew, toggleSidebar} from "../../store/slice/SidebarSlice.ts";
 import type {UserSidebar} from "../../types/SiderbarData.ts";
 import {AvatarChatImage} from "./AvatarChatImage.tsx";
 import CreateRoom from "../room/CreateRoom.tsx";
@@ -57,6 +57,7 @@ function Sidebar() {
     const isOnline = useAppSelector((state) => state.sidebar.isOnline);
     const collapsed = useAppSelector((state) => state.sidebar.collapsed);
     const newMessageUsernames = useAppSelector((state) => state.sidebar.newMessageUsernames);
+    const newMessageRoomNames = useAppSelector((state) => state.sidebar.newMessageRoomNames);
     const currentUser = reLoginStorage.get(USER_KEY);
 
     const navigate = useNavigate();
@@ -133,7 +134,7 @@ function Sidebar() {
 
         switch (userSidebar.type) {
             case 1 : {
-
+                dispatch(clearRoomNew(userSidebar.name));
                 navigate(`/chat/room/${conversationName}`)
                 break;
             }
@@ -215,7 +216,7 @@ function Sidebar() {
                             const Icon = isRoom ? PeopleFill : PersonCircle;
                             const itemKey = `${item.type}-${item.name}`;
 
-                            const hasNewMessage = !isRoom && newMessageUsernames.includes(item.name);
+                            const hasNewMessage = isRoom ? newMessageRoomNames.includes(item.name) : newMessageUsernames.includes(item.name);
 
                             const avatar = (
                                 <div
