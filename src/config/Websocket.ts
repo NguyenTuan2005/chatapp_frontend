@@ -1,7 +1,7 @@
 import type {WebSocketData} from "../types/WebSocketData";
 import type {SuccessResponse} from "../types/SuccessResponse";
 import type {ErrorResponse} from "../types/ErrorResponse";
-import {ACTION_ON_CHAT, ResponseStatus} from "./WSEventsEnum.ts";
+import {ACTION_ON_CHAT, ResponseStatus, WS_EVENTS} from "./WSEventsEnum.ts";
 
 type ServerResponse = SuccessResponse<unknown> | ErrorResponse;
 
@@ -103,6 +103,9 @@ class WebSocketService {
 
             if (response.status === ResponseStatus.SUCCESS) {
                 waiting.resolve(response.data);
+                if (response.event === WS_EVENTS.SEND_CHAT) {
+                    this.notifyListeners(response.event, response.data);
+                }
             } else {
                 waiting.reject(new Error(response.mes));
             }
