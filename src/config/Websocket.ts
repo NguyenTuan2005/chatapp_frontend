@@ -21,6 +21,7 @@ class WebSocketService {
     private listeners = new Map<string, Set<EventListener>>();
     private reLoginHandler?: () => Promise<unknown>;
     private reLoggingIn = false;
+    private reconnectAttempts = 0;
 
     setReLoginHandler(handler: () => Promise<unknown>) {
         this.reLoginHandler = handler;
@@ -30,14 +31,19 @@ class WebSocketService {
         if (this.socket?.readyState === WebSocket.OPEN) return Promise.resolve();
 
         if (!this.socket || this.socket.readyState > WebSocket.OPEN) {
-            this.socket = new WebSocket(import.meta.env.VITE_CHAT_WS_URL);
-            this.socket.onmessage = (e) => this.handleMessage(JSON.parse(e.data));
-            this.socket.onclose = (e) => {
-                if (this.socket === socket) this.socket = null;
-                this.rejectAll("Socket closed");
+            const ws = new WebSocket(import.meta.env.VITE_CHAT_WS_URL);
+            this.socket = ws;
+            let wasOpen = false;
+
+            ws.onopen = () => { wasOpen = true; };
+            ws.onmessage = (e) => this.handleMessage(JSON.parse(e.data));
+            ws.onerror = (e) => console.log("WS ERROR", e);
+            ws.onclose = (e) => {
+                if (this.socket === ws) this.socket = null;
                 console.log("WS CLOSED", e.code, e.reason, e.wasClean);
+                if (!wasOpen || e.code === 1000 || e.code === 1001) return this.rejectAll("Socket closed");
+                this.reconnect();
             };
-            this.socket.onerror = (e) => console.log("WS ERROR", e);
         }
 
         const socket = this.socket;
@@ -45,6 +51,25 @@ class WebSocketService {
             socket.addEventListener("open", () => resolve(), { once: true });
             socket.addEventListener("error", () => reject(new Error("Cannot connect")), { once: true });
         });
+    }
+
+    disconnect() {
+        this.socket?.close(1000, "logout");
+    }
+
+    private async reconnect() {
+        if (this.reconnectAttempts >= 2) {
+            this.reconnectAttempts = 0;
+            return this.rejectAll("Socket closed");
+        }
+        this.reconnectAttempts++;
+
+        try {
+            await this.connect();
+        } catch {
+            return this.rejectAll("Socket closed");
+        }
+        await this.handleAuthError();
     }
 
     request<TResponse, TRequest = unknown>(event: string, data: TRequest): Promise<TResponse> {
