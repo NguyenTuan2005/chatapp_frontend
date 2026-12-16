@@ -22,6 +22,7 @@ class WebSocketService {
     private reLoginHandler?: () => Promise<unknown>;
     private reLoggingIn = false;
     private reconnectAttempts = 0;
+    private authRetried = false;
 
     setReLoginHandler(handler: () => Promise<unknown>) {
         this.reLoginHandler = handler;
@@ -59,7 +60,6 @@ class WebSocketService {
 
     private async reconnect() {
         if (this.reconnectAttempts >= 2) {
-            this.reconnectAttempts = 0;
             return this.rejectAll("Socket closed");
         }
         this.reconnectAttempts++;
@@ -116,6 +116,11 @@ class WebSocketService {
 
         if (response.event === "AUTH") return this.handleAuthError();
 
+        if (response.status === ResponseStatus.SUCCESS) {
+            this.reconnectAttempts = 0;
+            this.authRetried = false;
+        }
+
         let key = response.event;
         if (!this.pending.has(key) && response.status === ResponseStatus.ERROR) {
             key = this.pending.keys().next().value ?? key;
@@ -144,10 +149,11 @@ class WebSocketService {
     }
 
     private async handleAuthError() {
-        if (this.reLoggingIn || !this.reLoginHandler) {
+        if (this.reLoggingIn || this.authRetried || !this.reLoginHandler) {
             this.rejectAll("AUTH");
             return;
         }
+        this.authRetried = true;
 
         const stuck = [...this.pending.values()];
         this.pending.clear();
