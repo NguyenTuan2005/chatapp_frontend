@@ -40,6 +40,7 @@ export const AuthService = {
             WS_EVENTS.LOGOUT,
             {}
         );
+        websocketService.disconnect();
         return data;
     },
     async register(credentials: RegisterRequest["data"]): Promise<string> {
